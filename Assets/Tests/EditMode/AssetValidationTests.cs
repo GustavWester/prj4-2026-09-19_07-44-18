@@ -51,7 +51,11 @@ namespace Tests.EditMode
 
             Assert.IsFalse(string.IsNullOrWhiteSpace(item.itemName), "itemName er tom (vises i inventory)");
             Assert.GreaterOrEqual(item.maxStack, 1, "maxStack skal være mindst 1");
-            Assert.IsNotNull(item.icon, "icon mangler (slottet bliver tomt i inventory)");
+
+            // Kun items i Resources/Items kan samles op (klienterne loader dem ud fra navnet) og ende i inventory'et.
+            // Buffs, der gives direkte med PlayerManager.Equip (fx munkens velsignelse), vises aldrig i et slot.
+            if (path.Contains("/Resources/Items/"))
+                Assert.IsNotNull(item.icon, "icon mangler (slottet bliver tomt i inventory)");
         }
 
         [TestCaseSource(nameof(PlayerStats))]

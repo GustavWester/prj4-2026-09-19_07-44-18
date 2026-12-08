@@ -69,7 +69,7 @@ public class GhostSpawner : NetworkBehaviour
     private bool PlayerInRoom()
     {
         foreach (var p in GameObject.FindGameObjectsWithTag("Player"))
-            if (!p.GetComponent<ResourceController>().IsDead && (room == null || room.OverlapPoint(p.transform.position))) return true;
+            if (!(p.TryGetComponent(out ResourceController r) && r.IsDead) && (room == null || room.OverlapPoint(p.transform.position))) return true;
         return false;
     }
 //draeb alle spoegelser, hvis bossen doer
