@@ -4,6 +4,7 @@ name: Tests
 # (det gør Unity_Build_Verification). Se .github/TESTS.md for opsætning.
 #
 #  - Core unit tests: ren C# (Assets/Scripts/Core) med dotnet test. Ingen Unity, tager sekunder.
+#  - Game Backend unit tests: services i GameBackend.Api mod en database i hukommelsen.
 #  - Unity EditMode/PlayMode: kører i GameCI's Docker-image, hvor Unity allerede er installeret,
 #    så der hentes/installeres aldrig en editor på runneren (det var ustabilt og langsomt).
 on:
@@ -44,6 +45,31 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: core-unit-test-results
+          path: results
+          if-no-files-found: warn
+
+  # Game Backend er ren .NET, så testene kører uden Unity, SQL Server og Docker (EF Core InMemory).
+  backend-unit-tests:
+    name: Game Backend unit tests (dotnet)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run tests
+        run: dotnet test GameBackend/GameBackend.Api.Tests/GameBackend.Api.Tests.csproj --logger "trx;LogFileName=backend-results.trx" --results-directory results
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-unit-test-results
           path: results
           if-no-files-found: warn
 
